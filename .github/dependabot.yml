@@ -19,6 +19,11 @@ updates:
     schedule: { interval: weekly }
     groups:
       web: { patterns: ["*"] }
+    # O typescript-eslint (do eslint-config-next) ainda não suporta o
+    # TypeScript 7 (dez/2026): o lint quebra. Liberar quando ele suportar.
+    ignore:
+      - dependency-name: typescript
+        versions: [">=7"]
 
   - package-ecosystem: docker
     directories: [/collector, /api, /pipeline, /web]

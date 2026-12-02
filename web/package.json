@@ -30,7 +30,7 @@
     "eslint-config-next": "16.4.6",
     "eslint-plugin-security": "^4.2.1",
     "tailwindcss": "^4",
-    "typescript": "^7"
+    "typescript": "~6.0.3"
   },
   "overrides": {
     "@typescript-eslint/typescript-estree": {
