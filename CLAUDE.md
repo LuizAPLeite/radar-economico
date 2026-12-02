@@ -46,7 +46,8 @@ Qualidade e clareza importam mais que quantidade de features.
   coleta, ou `SGS_FULL_HISTORY=true`, traz o histórico completo. A API SGS
   aceita período também no IPCA e responde 404 em período vazio. Às vezes
   responde 304 sem o cliente pedir cache (nov/2026): o cliente repete, como
-  num 5xx.
+  num 5xx, e envia `Cache-Control`/`Pragma: no-cache` (o canário, que baixa
+  o histórico inteiro, falhava com 304 em sequência).
 - Testes de integração Go usam `TEST_DATABASE_URL` e são pulados sem ela;
   no CI o job Go sobe um Postgres e aplica as migrations antes.
 - Pipeline BCB incremental: processa as coletas bem-sucedidas depois da
