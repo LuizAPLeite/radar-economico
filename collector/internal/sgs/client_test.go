@@ -22,8 +22,9 @@ type reply struct {
 // lastURL guarda a URL da última requisição recebida pelo servidor de teste.
 // O handler roda em outra goroutine, então o acesso é protegido por mutex.
 type lastURL struct {
-	mu  sync.Mutex
-	url *url.URL
+	mu     sync.Mutex
+	url    *url.URL
+	header http.Header
 }
 
 func (l *lastURL) get() *url.URL {
@@ -44,6 +45,7 @@ func newTestClient(t *testing.T, replies ...reply) (*Client, *atomic.Int32, *las
 		n := int(calls.Add(1)) - 1
 		last.mu.Lock()
 		last.url = r.URL
+		last.header = r.Header.Clone()
 		last.mu.Unlock()
 		rep := replies[min(n, len(replies)-1)]
 		w.WriteHeader(rep.status)
@@ -93,6 +95,19 @@ func TestFetch_Success(t *testing.T) {
 	q := u.Query()
 	if q.Get("formato") != "json" || q.Get("dataInicial") != "07/11/2016" || q.Get("dataFinal") != "06/11/2026" {
 		t.Errorf("query = %s", u.RawQuery)
+	}
+}
+
+// O SGS às vezes responde 304 sem motivo: o cliente pede sempre resposta nova.
+func TestFetch_AsksForFreshResponse(t *testing.T) {
+	c, _, last := newTestClient(t, reply{200, okBody})
+	if _, err := c.Fetch(context.Background(), Request{SeriesCode: 1}); err != nil {
+		t.Fatal(err)
+	}
+	last.mu.Lock()
+	defer last.mu.Unlock()
+	if got := last.header.Get("Cache-Control"); got != "no-cache" {
+		t.Errorf("Cache-Control = %q, quer no-cache", got)
 	}
 }
 

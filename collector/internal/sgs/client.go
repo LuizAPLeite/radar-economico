@@ -126,6 +126,12 @@ func (c *Client) do(ctx context.Context, req Request, u string) (resp Response, 
 		return Response{}, false, fmt.Errorf("sgs: montando requisição: %w", err)
 	}
 	httpReq.Header.Set("Accept", "application/json")
+	// O SGS às vezes responde 304 (Not Modified) sem o cliente ter pedido
+	// cache, e em rajadas de consultas (o histórico inteiro, num banco vazio)
+	// insiste nisso a cada nova tentativa. Pedir explicitamente uma resposta
+	// nova evita que um cache no caminho responda no lugar do servidor.
+	httpReq.Header.Set("Cache-Control", "no-cache")
+	httpReq.Header.Set("Pragma", "no-cache")
 
 	httpResp, err := c.HTTPClient.Do(httpReq)
 	if err != nil {
