@@ -331,7 +331,7 @@ antes e depois em `docs/security/relatorio.md`; `SECURITY.md` na raiz.
 - Workflows: `permissions: contents: read`; Actions fixadas pelo SHA do
   commit com a tag em comentário; segredos só nos passos que os usam.
 - Imagens: Go em distroless `:nonroot`; finais sem npm/pip; Go de build
-  fixado no patch (`golang:1.27.4-alpine`, igual ao `go.work`).
+  fixado no patch (`golang:1.27.5-alpine`, igual ao `go.work`).
 - Pre-commit: `uvx pre-commit install` (gitleaks).
 - Regras: testes de segurança só contra o nosso próprio sistema; falha aberta
   em produção só é publicada junto com a correção; cada achado é registrado
